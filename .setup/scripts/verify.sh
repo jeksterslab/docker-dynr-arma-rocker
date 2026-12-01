@@ -18,12 +18,32 @@ if [[ -z "${project}" ]]; then
   exit 1
 fi
 
-private="${VERIFY_DIR:-${path}/.verify}"
-if [[ -d "${private}/.git" ]]; then
-  git -C "${private}" fetch -q origin
-  git -C "${private}" reset -q --hard origin/HEAD
-else
-  git clone -q "git@github.com:jeksterslab-psu/${project}.git" "${private}"
+# the private repository: .setup/repo/private-github.md (owner/repo), else
+# jeksterslab-psu/<project>
+repo="jeksterslab-psu/${project}"
+if [[ -f .setup/repo/private-github.md ]]; then
+  recorded="$(tr -d '[:space:]' < .setup/repo/private-github.md)"
+  if [[ "${recorded}" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]]; then
+    repo="${recorded}"
+  fi
 fi
+
+private="${VERIFY_DIR:-${path}/.verify}"
+# quiet: the git output goes to <work>/tmp, and one line is printed
+work="$(dirname "${path}")"
+mkdir -p "${work}/tmp"
+log_file="${work}/tmp/$(date +%Y-%m-%d)-verify.log"
+{
+  echo "[$(date '+%F %T')] ${project}: ${repo}"
+  if [[ -d "${private}/.git" ]]; then
+    git -C "${private}" fetch -q origin &&
+      git -C "${private}" reset -q --hard origin/HEAD
+  else
+    git clone -q "git@github.com:${repo}.git" "${private}"
+  fi
+} >> "${log_file}" 2>&1 || {
+  echo "verify.sh: FAILED to pull ${repo}; log: ${log_file}" >&2
+  exit 1
+}
 
 echo ".verify is at $(git -C "${private}" log --oneline -1)"

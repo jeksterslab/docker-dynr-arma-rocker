@@ -1,4 +1,4 @@
-.PHONY: all release build clean cleanall cleanpkg cleanproj cleanpush cleantinytex bib bibrproject clone coverage data dependencies readme docs dotfiles aiglobal secretscan verify status spec log fixup upload sizecheck public ai manifest install latex lint local localforce pdf pkg pkgdown project push quarto style tinytex tinytexforce vignettes template tree conform upgrade
+.PHONY: all release build clean cleanall cleanpkg cleanproj cleanpush cleantinytex bib bibrproject clone coverage data dependencies readme docs dotfiles aiglobal secretscan verify status spec log fixup upload sizecheck public ai manifest install latex lint local localforce pdf pkg pkgdown project push quarto style tinytex tikz tinytexforce vignettes template tree conform upgrade
 
 push: build docs latex coverage cleanpush
 
@@ -166,7 +166,11 @@ dependencies:
 	@echo "\n\nBuilding dependencies...\n\n"
 	@Rscript -e "rProject::Dependencies(\"${PWD}\")"
 
-vignettes:
+tikz:
+	@echo "\n\nCompiling TikZ figures...\n\n"
+	@Rscript -e "rProject::LatexTikzCompile(\"${PWD}\")"
+
+vignettes: tikz
 	@echo "\n\nInitial build...\n\n"
 	@Rscript -e "rProject::Build(\"${PWD}\")"
 	@Rscript -e "rProject::DataAnalysis(\"${PWD}\")"
