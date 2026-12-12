@@ -1,4 +1,4 @@
-.PHONY: all release build clean cleanall cleanpkg cleanproj cleanpush cleantinytex bib bibrproject clone coverage data dependencies readme docs dotfiles aiglobal secretscan verify status spec log fixup upload sizecheck public ai manifest install latex latexclean lint local localforce pdf pkg pkgdown project push quarto style tinytex tikz tinytexforce vignettes template tree conform upgrade
+.PHONY: all release build clean cleanall cleanpkg cleanproj cleanpush cleantinytex bib bibrproject clone coverage data dependencies readme docs dotfiles aiglobal secretscan verify status spec log fixup upload send share sharepull sizecheck public ai manifest install latex latexclean lint local localforce pdf pkg pkgdown project push quarto style tinytex tikz tinytexforce vignettes template tree conform upgrade
 
 push: build docs latex coverage cleanpush
 
@@ -148,6 +148,24 @@ fixup:
 upload:
 	@echo "\n\nBuilding the upload folder...\n\n"
 	@Rscript -e "rProject::Upload(\"${PWD}\", topic = \"${TOPIC}\", fixup = $(if $(filter TRUE,${FIXUP}),TRUE,FALSE))"
+
+# make send TOPIC=<topic> [FIXUP=TRUE] commits the log's files to the private
+# repository clone (.verify); bash .setup/scripts/send.sh pushes (on the host)
+send:
+	@echo "\n\nCommitting the change set to .verify...\n\n"
+	@Rscript -e "rProject::Send(\"${PWD}\", topic = \"${TOPIC}\", fixup = $(if $(filter TRUE,${FIXUP}),TRUE,FALSE))"
+
+# make share FILE=<stem> puts the clean copy in the share clone
+# (<work>/share/<project>); bash .setup/scripts/share.sh pushes (on the host)
+share:
+	@echo "\n\nSharing the clean copy...\n\n"
+	@Rscript -e "rProject::Share(\"${PWD}\", file = \"$(FILE)\")"
+
+# make sharepull FILE=<stem> [DONE=TRUE] writes the co-authors' edits to
+# .setup/latex/clean/<stem>-incoming/; DONE=TRUE records them as ported
+sharepull:
+	@echo "\n\nReading the share repository...\n\n"
+	@Rscript -e "rProject::SharePull(\"${PWD}\", file = \"$(FILE)\", done = $(if $(filter TRUE,${DONE}),TRUE,FALSE))"
 
 # project AI instructions: AGENTS.md, CLAUDE.md, .github/copilot-instructions.md
 ai:
